@@ -5,9 +5,9 @@ channel_sources:
 channel_targets:
 - conda-forge main
 cxx_compiler:
-- vs2022
-numpy:
-- '2'
+- vs
+cxx_compiler_version:
+- '2022'
 pin_run_as_build:
   python:
     min_pin: x.x
