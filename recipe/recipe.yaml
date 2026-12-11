@@ -1,0 +1,111 @@
+schema_version: 1
+
+context:
+  version: "3.8.21"
+
+package:
+  name: spacy
+  version: ${{ version }}
+
+source:
+  url: https://github.com/explosion/spaCy/archive/refs/tags/release-v${{ version }}.tar.gz
+  sha256: b0a6c5e2aad84afe09b1bcaedead6edd2b684fe3a85433996c9b6a8f3977700c
+  patches:
+    - patches/0001-skip-beam-density-test.patch
+
+build:
+  number: 0
+  script: ${{ PYTHON }} -m pip install . -vv
+  # no cython-blis v1.3.x builds (dependency of newer thinc)
+  skip:
+    - ppc64le
+
+requirements:
+  build:
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+        - cython >=3.0,<4.0
+        - numpy
+    - ${{ stdlib('c') }}
+    - ${{ compiler('cxx') }}
+  host:
+    - python
+    - setuptools
+    - cython >=3.0,<4.0
+    - cymem >=2.0.2,<2.1.0
+    - preshed >=3.0.2,<3.1.0,!=3.0.14
+    - murmurhash >=0.28.0,<1.1.0
+    - thinc >=8.3.12,!=9.*,<10.1.0
+    - numpy >=2.0.0,<3.0.0
+    - pip
+    - wheel
+  run:
+    - python
+    # Our libraries
+    - spacy-legacy >=3.0.11,<3.1.0
+    - spacy-loggers >=1.0.0,<2.0.0
+    - murmurhash >=0.28.0,<1.1.0
+    - confection >=1.3.4,<2.0.0
+    - cymem >=2.0.2,<2.1.0
+    - preshed >=3.0.2,<3.1.0,!=3.0.14
+    - thinc >=8.3.12,!=9.*,<10.1.0
+    # Not Available on conda-forge, ml_datasets is only in requirements.txt and not setup.cg
+    # - ml_datasets >=0.2.0,<0.3.0
+    - wasabi >=0.9.1,<1.2.0
+    - srsly >=2.5.3,<3.0.0
+    - catalogue >=2.0.6,<2.1.0
+    - typer >=0.3.0,<1.0.0
+    - click >=8.2.1,<9.0.0
+    - weasel >=1.0.1,<2.0.0
+    # Third-party dependencies
+    - tqdm >=4.38.0,<5.0.0
+    - requests >=2.13.0,<3.0.0
+    - pydantic >=2.0.0,<3.0.0
+    - jinja2
+    # Official Python utilities
+    - setuptools
+    - packaging >=20.0
+
+tests:
+  - python:
+      imports:
+        - spacy
+      pip_check: true
+  # avoid long runtime in emulation
+  - if: host_platform == target_platform
+    then:
+      requirements:
+        run:
+          - pytest
+          - pytest-timeout
+          - mock
+          - hypothesis
+      files:
+        source:
+          # for pytest markers
+          - setup.cfg
+      script:
+        # test_registry_entries: due to missing https://github.com/explosion/ml-datasets
+        # the others reach out to github.com and raw.githubusercontent.com, so they fail
+        # whenever a build runner has no outbound network
+        - python -m pytest -vv --tb=native --pyargs spacy -k "not (test_registry_entries or test_download_compatibility or test_validate_compatibility_table or test_project_assets or test_project_clone)"
+
+about:
+  homepage: https://spacy.io/
+  license: MIT
+  license_file: LICENSE
+  summary: Industrial-strength Natural Language Processing
+  description: |
+    spaCy is a library for advanced natural language processing in Python and
+    Cython.
+  documentation: https://spacy.io
+  repository: https://github.com/explosion/spaCy
+
+extra:
+  recipe-maintainers:
+    - rmax
+    - honnibal
+    - ines
+    - h-vetinari
