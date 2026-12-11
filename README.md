@@ -272,4 +272,5 @@ Feedstock Maintainers
 * [@honnibal](https://github.com/honnibal/)
 * [@ines](https://github.com/ines/)
 * [@rmax](https://github.com/rmax/)
+* [@soapy1](https://github.com/soapy1/)
 
